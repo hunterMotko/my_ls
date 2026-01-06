@@ -5,8 +5,9 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#define MAXSIZE 100
-enum { NONE, ALL, TIME, ALL_TIME } FLAG;
+#define MAXSIZE 1000
+
+enum { NONE, ALL, TIME, ALL_TIME, TIME_ALL } FLAG;
 
 int list(char *name, int flag) {
   DIR *dir_stream;
@@ -35,15 +36,19 @@ int list(char *name, int flag) {
   return 0;
 }
 
-int get_flag(char *f) {
-  ++f;
-  if (str_cmp(f, "a") == 0)
-    return ALL;
-  else if (str_cmp(f, "t") == 0)
-    return TIME;
-  else if (str_cmp(f, "at") == 0 || str_cmp(f, "ta") == 0)
-    return ALL_TIME;
-  return -1;
+int parse_flags(char *s, int flag) {
+  s++;
+  while (*s) {
+    if (*s == 'a') {
+      flag |= FLAG_A;
+    } else if (*s == 't') {
+      flag |= FLAG_T;
+    } else {
+      return -1;
+    }
+    s++;
+  }
+  return flag;
 }
 
 void print_list(char *dirs[], int len, int flag) {
@@ -52,8 +57,7 @@ void print_list(char *dirs[], int len, int flag) {
     q_sort(dirs, 0, len - 1, cmp_time);
   }
   while (i < len) {
-    if (flag == NONE &&
-        (str_cmp(dirs[i], ".") == 0 || str_cmp(dirs[i], "..") == 0)) {
+    if (flag == NONE && dirs[i][0] == '.') {
       i++;
       continue;
     }

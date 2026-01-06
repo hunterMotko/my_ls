@@ -1,3 +1,6 @@
-int get_flag(char *);
+#define FLAG_A 1
+#define FLAG_T 2
+
+int parse_flags(char *, int);
 int list(char *, int);
 void print_list(char *[], int, int);
