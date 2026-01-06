@@ -1,6 +1,7 @@
 #include "list.h"
 #include "utils.h"
 #include <dirent.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -53,11 +54,11 @@ int parse_flags(char *s, int flag) {
 
 void print_list(char *dirs[], int len, int flag) {
   int i = 0;
-  if (flag == TIME) {
+  if (flag == TIME || flag == ALL_TIME) {
     q_sort(dirs, 0, len - 1, cmp_time);
   }
   while (i < len) {
-    if (flag == NONE && dirs[i][0] == '.') {
+    if ((flag != ALL && flag != ALL_TIME) && dirs[i][0] == '.') {
       i++;
       continue;
     }

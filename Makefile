@@ -5,7 +5,7 @@ DBUG_FLAGS = -g3 -fsanitize=address
 SRCS = main.c list.c utils.c
 HEADS = list.h utils.h
 
-.PHONY: build debug clean
+.PHONY: build debug fclean
 
 build: $(SRCS) $(HEADS)
 	$(CC) $(CFLAGS) $(SRCS) -o $(NAME)
@@ -13,6 +13,6 @@ build: $(SRCS) $(HEADS)
 debug:
 	$(CC) $(CFLAGS) $(DBUG_FLAGS) $(SRCS) -o $(NAME)
 
-clean:
+fclean:
 	rm -f $(NAME)
 

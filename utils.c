@@ -7,14 +7,21 @@ int str_cmp(char *s, char *t) {
 	for (; *s == *t; s++, t++)
 		if (*s == '\0')
 			return 0;
-	return lower(*s) - lower(*t);
+	return *s - *t;
 }
 
 int cmp_time(char *s, char *t) {
-  struct stat sb1, sb2;
-  lstat(s, &sb1);
-  lstat(t, &sb2);
-  return sb2.st_mtime - sb1.st_mtime;
+    struct stat sb1, sb2;
+    if (lstat(s, &sb1) == -1 || lstat(t, &sb2) == -1)
+        return 0;
+    // default to seconds then check nano sec?
+     if (sb2.st_mtim.tv_sec != sb1.st_mtim.tv_sec) {
+        return (sb2.st_mtim.tv_sec > sb1.st_mtim.tv_sec) ? 1 : -1;
+    }
+    if (sb2.st_mtim.tv_nsec != sb1.st_mtim.tv_nsec) {
+        return (sb2.st_mtim.tv_nsec > sb1.st_mtim.tv_nsec) ? 1 : -1;
+    }
+    return str_cmp(s, t);
 }
 
 void swap(char *v[], int i, int j) {
