@@ -19,11 +19,19 @@ int main(int argc, char *argv[]) {
 	if (dc == 0) {
 		return list(".", flag);
 	} else {
-		if (dc
+		int i = 0;
+		if (dc > 1) 
+			q_sort_str(dirs, 0, dc-1);
+
+		while(i < dc) {
 			if (dc > 1) printf("%s:\n", dirs[i]);
 			int res = list(dirs[i], flag);
 			if (res != 0)
 				return res;
+
+			if (dc >1 && i < dc-1)
+				printf("\n");
+			i++;
 		}
 	}
   return 0;

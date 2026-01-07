@@ -35,6 +35,26 @@ void swap(f_info v[], int i, int j) {
   v[j] = tmp;
 }
 
+void swap_str(char *v[], int i, int j) {
+  char *tmp = v[i];
+  v[i] = v[j];
+  v[j] = tmp;
+}
+
+void q_sort_str(char *arr[], int left, int right) {
+  if (left >= right)
+    return;
+  swap_str(arr, left, (left + right) / 2);
+  int last = left;
+  for (int i = left + 1; i <= right; i++)
+    if (str_cmp(arr[i], arr[left]) < 0)
+      swap_str(arr, ++last, i);
+
+  swap_str(arr, left, last);
+  q_sort_str(arr, left, last - 1);
+  q_sort_str(arr, last + 1, right);
+}
+
 void q_sort(f_info files[], int left, int right, int (*cmp)(f_info, f_info)) {
   if (left >= right)
     return;
