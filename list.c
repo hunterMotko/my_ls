@@ -24,7 +24,7 @@ int list(char *parent, int flag) {
   while ((dir_read = readdir(dir_stream)) != NULL) {
     files[len].cur = str_dup(dir_read->d_name);
     char *path =
-        (str_cmp(parent, ".") == 0) ? parent : cmb_path(parent, files[len].cur);
+        (str_cmp(parent, ".") == 0) ? files[len].cur : cmb_path(parent, files[len].cur);
 
     struct stat sb;
     if (lstat(path, &sb) == -1) {
