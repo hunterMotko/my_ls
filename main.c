@@ -16,7 +16,6 @@ int main(int argc, char *argv[]) {
 			dirs[dc++] = argv[i];
 		}
 	}
-
 	if (dc == 0) {
 		return list(".", flag);
 	} else {
@@ -27,6 +26,5 @@ int main(int argc, char *argv[]) {
 				return res;
 		}
 	}
-
   return 0;
 }

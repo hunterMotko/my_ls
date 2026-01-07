@@ -4,36 +4,47 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 #define MAXSIZE 1000
 
 enum { NONE, ALL, TIME, ALL_TIME, TIME_ALL } FLAG;
 
-int list(char *name, int flag) {
+int list(char *parent, int flag) {
+  f_info files[MAXSIZE];
+  int len = 0;
+
   DIR *dir_stream;
-  dir_stream = opendir(name);
+  dir_stream = opendir(parent);
   if (dir_stream == NULL) {
     return 1;
   }
-
-  char *dirs[MAXSIZE];
-  int len = 0;
   struct dirent *dir_read;
-  while ((dir_read = readdir(dir_stream)) != NULL)
-    dirs[len++] = str_dup(dir_read->d_name);
+  while ((dir_read = readdir(dir_stream)) != NULL) {
+    files[len].cur = str_dup(dir_read->d_name);
+    char *path =
+        (str_cmp(parent, ".") == 0) ? parent : cmb_path(parent, files[len].cur);
+
+    struct stat sb;
+    if (lstat(path, &sb) == -1) {
+      files[len].ts.tv_sec = 0;
+      files[len].ts.tv_nsec = 0;
+    } else {
+      files[len].ts = sb.st_mtim;
+    }
+
+    len++;
+  }
 
   if (closedir(dir_stream) == -1) {
     return -1;
   }
-
-  q_sort(dirs, 0, len - 1, str_cmp);
-  print_list(dirs, len, flag);
-
+  q_sort(files, 0, len - 1, f_info_cmp);
+  print_list(files, len, flag);
   int i = 0;
   while (i < len)
-    free(dirs[i++]);
-
+    free(files[i++].cur);
   return 0;
 }
 
@@ -52,18 +63,16 @@ int parse_flags(char *s, int flag) {
   return flag;
 }
 
-void print_list(char *dirs[], int len, int flag) {
+void print_list(f_info files[], int len, int flag) {
   int i = 0;
   if (flag == TIME || flag == ALL_TIME) {
-    q_sort(dirs, 0, len - 1, cmp_time);
+    q_sort(files, 0, len - 1, time_cmp);
   }
   while (i < len) {
-    if ((flag != ALL && flag != ALL_TIME) && dirs[i][0] == '.') {
+    if ((flag != ALL && flag != ALL_TIME) && files[i].cur[0] == '.') {
       i++;
       continue;
     }
-    write(1, dirs[i], str_len(dirs[i]));
-    write(1, "\n", 1);
-    i++;
+    printf("%s\n", files[i++].cur);
   }
 }
