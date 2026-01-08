@@ -3,6 +3,51 @@
 #include <sys/stat.h>
 
 char lower(char c) { return (c >= 'A' && c <= 'Z') ? c += 'a' - 'A' : c; }
+int cmp_strings(void *a, void *b) { 
+	return str_cmp(*(char **)a, *(char **)b); 
+}
+
+void g_swap(void *a, void *b, int size) {
+  unsigned char *p = a, *q = b, tmp;
+  for (int i = 0; i < size; i++) {
+    tmp = p[i];
+    p[i] = q[i];
+    q[i] = tmp;
+  }
+}
+int cmp_f_info_name(void *a, void *b) {
+  f_info *fa = (f_info *)a;
+  f_info *fb = (f_info *)b;
+  return str_cmp(fa->cur, fb->cur);
+}
+
+void my_qsort(void *arr, size_t nel, size_t size, int (*cmp)(void *, void *)) {
+  if (nel < 2)
+    return;
+  char *ptr = (char *)arr;
+  size_t piv = 0;
+  for (size_t i = 1; i < nel; i++) {
+    if (cmp(ptr + (i * size), ptr) < 0) {
+      piv++;
+      g_swap(ptr + (piv * size), ptr + (i * size), size);
+    }
+  }
+  g_swap(ptr, ptr + (piv * size), size);
+  my_qsort(ptr, piv, size, cmp);
+  my_qsort(ptr + ((piv + 1) * size), nel - piv - 1, size, cmp);
+}
+
+int cmp_f_info_time(void *a, void *b) {
+  f_info *fa = (f_info *)a;
+  f_info *fb = (f_info *)b;
+  if (fb->ts.tv_sec != fa->ts.tv_sec) {
+    return (fb->ts.tv_sec > fa->ts.tv_sec) ? 1 : -1;
+  }
+  if (fb->ts.tv_nsec != fa->ts.tv_nsec) {
+    return (fb->ts.tv_nsec > fa->ts.tv_nsec) ? 1 : -1;
+  }
+  return str_cmp(fa->cur, fb->cur);
+}
 
 int str_cmp(char *s, char *t) {
   for (; *s == *t; s++, t++)
@@ -93,11 +138,12 @@ char *cmb_path(char *par, char *child) {
   int l1 = str_len(par);
   int l2 = str_len(child);
   char *path = malloc(l1 + l2 + 2);
-	if (!path) return NULL;
-	str_cpy(path, par);
-	char *p = path + l1;
-	if (l1 > 0 && *(p-1) != '/')
-		*p++ = '/';
-	str_cpy(p, child);
+  if (!path)
+    return NULL;
+  str_cpy(path, par);
+  char *p = path + l1;
+  if (l1 > 0 && *(p - 1) != '/')
+    *p++ = '/';
+  str_cpy(p, child);
   return path;
 }

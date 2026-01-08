@@ -1,6 +1,7 @@
 #include "list.h"
 #include "utils.h"
 #include <dirent.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
@@ -23,24 +24,28 @@ int list(char *parent, int flag) {
   struct dirent *dir_read;
   while ((dir_read = readdir(dir_stream)) != NULL) {
     files[len].cur = str_dup(dir_read->d_name);
-    char *path =
-        (str_cmp(parent, ".") == 0) ? files[len].cur : cmb_path(parent, files[len].cur);
+    char *path = (str_cmp(parent, ".") == 0) ? files[len].cur
+                                             : cmb_path(parent, files[len].cur);
 
     struct stat sb;
     if (lstat(path, &sb) == -1) {
       files[len].ts.tv_sec = 0;
       files[len].ts.tv_nsec = 0;
     } else {
+#ifdef __APPLE__
+      files[len].ts = sb.st_mtimespec;
+#else
       files[len].ts = sb.st_mtim;
+#endif
     }
-
     len++;
   }
 
   if (closedir(dir_stream) == -1) {
     return -1;
   }
-  q_sort(files, 0, len - 1, f_info_cmp);
+  // q_sort(files, 0, len - 1, f_info_cmp);
+  my_qsort(files, (size_t)len, sizeof(f_info), cmp_f_info_name);
   print_list(files, len, flag);
   int i = 0;
   while (i < len)
@@ -66,7 +71,8 @@ int parse_flags(char *s, int flag) {
 void print_list(f_info files[], int len, int flag) {
   int i = 0;
   if (flag == TIME || flag == ALL_TIME) {
-    q_sort(files, 0, len - 1, time_cmp);
+    my_qsort(files, (size_t)len, sizeof(f_info), cmp_f_info_time);
+    // q_sort(files, 0, len - 1, time_cmp);
   }
   while (i < len) {
     if ((flag != ALL && flag != ALL_TIME) && files[i].cur[0] == '.') {

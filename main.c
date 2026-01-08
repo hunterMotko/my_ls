@@ -1,4 +1,6 @@
 #include "list.h"
+#include "utils.h"
+#include <stddef.h>
 #include <stdio.h>
 
 int main(int argc, char *argv[]) {
@@ -21,7 +23,8 @@ int main(int argc, char *argv[]) {
 	} else {
 		int i = 0;
 		if (dc > 1) 
-			q_sort_str(dirs, 0, dc-1);
+			my_qsort(dirs, (size_t)dc, sizeof(char *), cmp_strings);
+			// q_sort_str(dirs, 0, dc-1);
 
 		while(i < dc) {
 			if (dc > 1) printf("%s:\n", dirs[i]);
