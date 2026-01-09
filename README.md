@@ -15,7 +15,7 @@ I solved this by building a modular program that:
 
 - Stores file information in an array of f_info structs to handle dir/file names and st_mtim.
 
-- todo : Use a generic Quick Sort algorithm with void pointers and function pointers. This allows the same sorting logic to handle both directory names (char **) and file metadata (f_info structs) by comparing timestamps or names.
+- Use a generic Quick Sort algorithm with void pointers and function pointers. This allows the same sorting logic to handle both directory names (char **) and file metadata (f_info structs) by comparing timestamps or names.
 
 ## Installation
 
@@ -35,56 +35,32 @@ make fclean
 ```
 
 ## Usage
- MY LS CAN YOU RUN  /MY LS AND   
-  IT PRINTS THE CONTENT OF THE           
-       CURRENT DIRECTORY?                
 
+```bash
+ ./my_ls || ./my_ls .
+```
+- It prints the content of the current directory
 
+```bash
+ ./my_ls /tmp
+```
+- It prints the content of the tmp directory
 
-  MY LS CAN YOU RUN  /MY LS .   
-  AND IT PRINTS THE CONTENT OF           
-     THE CURRENT DIRECTORY?              
+```bash
+ ./my_ls -a
+```
+- It prints the content of the current directory including hidden files
 
+```bash
+ ./my_ls /tmp / 
+```
+- It prints the content of the tmp directory and root directory
 
+```bash
+ ./my_ls -ta
+```
+- It prints the content of the current directory including hidden files (SORTED BY TIME)
 
-   MY LS CAN YOU RUN  /MY LS   
-    /TMP/ AND IT PRINTS THE              
-   CONTENT OF THE DIRECTORY?             
-
-
-
-  MY LS CAN YOU RUN  /MY LS -A
-  AND IT PRINTS THE CONTENT OF           
-  THE CURRENT DIRECTORY WITH .           
-             FILES?                      
-
-
-
- MY LS CAN YOU RUN  /MY LS DIR1  
- DIR2 AND IT PRINTS THE CONTENT          
-    OF THE TWO DIRECTORIES?              
-
-
-
-  MY LS CAN YOU RUN  /MY LS -T 
-  AND IT PRINTS THE CONTENT OF  
- THE CURRENT DIRECTORY (SORTED           
-           BY TIME)?                     
-
-
-
- MY LS CAN YOU RUN  /MY LS -TA
-  AND IT PRINTS THE CONTENT OF           
-  THE MARVEL DIRECTORY (SORTED           
-    BY TIME) + HIDDEN FILES?             
-
-
-
-  MY LS CAN YOU RUN  /MY LS -T 
-  -A AND IT PRINTS THE CONTENT           
-    OF THE MARVEL DIRECTORY              
-  (SORTED BY TIME SEC + NSEC +           
-   ALPHANUM ) + HIDDEN FILES?  
 ### The Core Team
 
 Hunter Motko

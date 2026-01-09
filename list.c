@@ -44,7 +44,7 @@ int list(char *parent, int flag) {
   if (closedir(dir_stream) == -1) {
     return -1;
   }
-  // q_sort(files, 0, len - 1, f_info_cmp);
+
   my_qsort(files, (size_t)len, sizeof(f_info), cmp_f_info_name);
   print_list(files, len, flag);
   int i = 0;
@@ -72,7 +72,6 @@ void print_list(f_info files[], int len, int flag) {
   int i = 0;
   if (flag == TIME || flag == ALL_TIME) {
     my_qsort(files, (size_t)len, sizeof(f_info), cmp_f_info_time);
-    // q_sort(files, 0, len - 1, time_cmp);
   }
   while (i < len) {
     if ((flag != ALL && flag != ALL_TIME) && files[i].cur[0] == '.') {
